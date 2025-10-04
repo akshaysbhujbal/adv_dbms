@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DBMS & Advanced Concepts — by Bhujbal A.S.</title>
+  <meta name="description" content="Detailed notes on Databases, DBMS architectures, DBA roles, Client-Server, tiered architectures, and Mobile Databases." />
+  <style>
+    :root{
+      --bg:#f9fafb; --text:#111827; --muted:#374151; --accent:#2563eb; --card:#ffffff; --border:#e5e7eb; --radius:12px;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif; --maxw:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text)}
+    .container{max-width:var(--maxw);margin:28px auto;padding:20px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#93c5fd);display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+    h1{margin:0;font-size:1.6rem}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+
+    main{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-top:18px}
+    @media (max-width:980px){main{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 6px 20px rgba(16,24,40,0.05)}
+    .note{line-height:1.75;color:var(--text)}
+    h2{font-size:1.25rem;margin:0 0 10px;color:var(--accent)}
+    h3{margin-top:12px;color:#0f1724}
+    ul{margin:8px 0 0;padding-left:22px}
+    .diagram{background:#f3f4f6;padding:14px;border-radius:10px;margin-top:12px;border:1px solid var(--border)}
+
+    .search-box{margin-top:10px;position:relative}
+    input[type="search"]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:1rem}
+
+    aside{position:relative}
+    .toc{position:sticky;top:28px}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#1e3a8a;margin:6px 6px 0 0;font-size:0.9rem;text-decoration:none}
+    footer{text-align:center;margin-top:22px;color:var(--muted);font-size:0.9rem}
+    .download{display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#93c5fd);color:white;font-weight:600;text-decoration:none}
+
+    pre{background:#111827;color:#fff;padding:12px;border-radius:8px;overflow:auto}
+
+    .related-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    @media (max-width:700px){.related-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">DB</div>
+        <div>
+          <h1>DBMS & Advanced Concepts — Notes</h1>
+          <p class="lead">by Bhujbal A.S. — Detailed, student-friendly explanations with diagrams and examples.</p>
+        </div>
+      </div>
+      <a class="download" id="downloadBtn" href="#">Download Notes</a>
+    </header>
+
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Search within notes... (type keywords like 'ACID', 'replication', 'SQLite')" />
+    </div>
+
+    <main>
+      <div>
+        <article class="card" id="notes">
+
+          <section id="databases">
+            <h2>1. Databases (In-depth)</h2>
+            <p class="note">A database is a systematic collection of data that supports efficient storage, retrieval, modification, and management. In modern computing, databases are foundational: every app that stores user profiles, transactions, or logs relies on a database. There are multiple models — relational, document, key-value, column-family, and graph — each optimized for specific patterns. A relational database enforces a schema and relationships between tables via foreign keys and joins, while a document store (e.g., MongoDB) provides schema flexibility by storing semi-structured JSON documents.</p>
+
+            <p class="note">Why databases matter: they maintain data integrity through constraints (primary keys, foreign keys, unique constraints) and transactions, enabling multi-user applications while preventing corruption from concurrent operations. Performance depends on schema design, indexing, query optimization, and the physical storage layout. For example, normalization reduces redundancy but may require expensive joins; denormalization speeds reads at the cost of extra storage and potential update anomalies. Choosing the right trade-offs requires analyzing expected query patterns, data volume, and the team's ability to maintain complex schemas.</p>
+
+            <p class="note">Practical guide for students: start by modeling the real-world domain as entities (tables) with attributes (columns). Identify relationships (one-to-many, many-to-many) and decide on keys and indexes. Use sample queries to validate the design and check performance using explain plans. Understand backup and recovery basics — how to take snapshots, how point-in-time recovery works, and why testing restores is critical. Security should not be an afterthought: enforce least privilege, use parameterized queries to prevent SQL injection, and enable encryption where needed.</p>
+
+            <div class="diagram" aria-hidden="true">
+              <!-- relational schema diagram -->
+              <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="20" width="240" height="120" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="160" y="48" font-size="14" fill="#111827" text-anchor="middle">Customers</text>
+                <text x="80" y="78" font-size="12" fill="#334155">customer_id (PK)</text>
+                <text x="80" y="98" font-size="12" fill="#334155">name</text>
+                <text x="80" y="118" font-size="12" fill="#334155">email</text>
+
+                <rect x="320" y="20" width="240" height="120" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="440" y="48" font-size="14" fill="#111827" text-anchor="middle">Orders</text>
+                <text x="360" y="78" font-size="12" fill="#334155">order_id (PK)</text>
+                <text x="360" y="98" font-size="12" fill="#334155">customer_id (FK)</text>
+                <text x="360" y="118" font-size="12" fill="#334155">total</text>
+
+                <rect x="600" y="20" width="240" height="120" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="720" y="48" font-size="14" fill="#111827" text-anchor="middle">Products</text>
+                <text x="660" y="78" font-size="12" fill="#334155">product_id (PK)</text>
+                <text x="660" y="98" font-size="12" fill="#334155">name</text>
+                <text x="660" y="118" font-size="12" fill="#334155">price</text>
+
+                <line x1="280" y1="80" x2="320" y2="90" stroke="#93c5fd" stroke-width="2" marker-end="url(#a)"/>
+                <line x1="520" y1="80" x2="600" y2="90" stroke="#93c5fd" stroke-width="2" marker-end="url(#a)"/>
+                <defs><marker id="a" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+              </svg>
+            </div>
+
+            <p class="note">(Continued) When teaching, use real datasets — such as a simple ecommerce dataset — and ask students to run queries that simulate business needs (e.g., return top customers by spend, find orders in a date range). This builds intuition about indexing and query planning.</p>
+          </section>
+
+          <section id="dbms">
+            <h2>2. Database Management Systems (DBMS) — In-depth</h2>
+            <p class="note">A DBMS is more than just storage: it's an ecosystem that turns data into usable information under strict guarantees. The DBMS provides APIs or query languages (SQL, NoSQL drivers) to interact with data, and implements underlying complexities: lock management for concurrency control, logging for recovery, and caching to reduce disk I/O. The optimizer is a key piece — it evaluates different query plans and picks the most cost-effective one based on statistics. This is why database performance tuning often involves updating statistics and adding/removing indexes rather than rewriting the DBMS itself.</p>
+
+            <p class="note">Transactions are central: DBMSs implement atomic transactions so that a sequence of database operations either all succeed or have no effect. This prevents partial updates that would corrupt business state. Isolation levels (READ COMMITTED, REPEATABLE READ, SERIALIZABLE) let applications trade off between strict isolation and concurrency. Recovery mechanisms (write-ahead logging, checkpoints) protect committed data against crashes. Understanding these internals helps students design robust applications — for example, using optimistic concurrency for low-conflict workloads or pessimistic locks for critical updates.</p>
+
+            <p class="note">Beyond core internals, modern DBMSs provide additional features: partitioning (splitting large tables into smaller segments to improve performance), replication (copying data across nodes to improve availability), sharding (horizontal partitioning to distribute load), and built-in analytics (materialized views, columnar storage). Choosing and configuring these features depends on workload characteristics — OLTP (many small transactions) vs OLAP (few large analytical queries).</p>
+
+            <div class="diagram" aria-hidden="true">
+              <!-- DBMS components -->
+              <svg viewBox="0 0 920 220" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="20" width="300" height="60" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="190" y="55" font-size="13" fill="#111827" text-anchor="middle">Query Processor & Optimizer</text>
+                <rect x="40" y="100" width="300" height="80" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="190" y="140" font-size="13" fill="#111827" text-anchor="middle">Transaction Manager / Recovery</text>
+
+                <rect x="380" y="20" width="500" height="160" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="630" y="50" font-size="13" fill="#111827" text-anchor="middle">Storage Manager (Files, Pages, Buffer Pool, Indexes)</text>
+
+                <line x1="340" y1="50" x2="380" y2="50" stroke="#93c5fd" stroke-width="2" marker-end="url(#m)"/>
+                <line x1="340" y1="140" x2="380" y2="140" stroke="#93c5fd" stroke-width="2" marker-end="url(#m)"/>
+                <defs><marker id="m" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+              </svg>
+            </div>
+
+            <p class="note">Hands-on tip: use EXPLAIN ANALYZE (Postgres) or EXPLAIN (MySQL) on queries to see execution plans. Students should learn to read these plans and recognize where indexes are used or where full table scans occur. Additionally, explore simple failure scenarios (kill a DB process after a transaction) to see recovery in action on a test instance.</p>
+          </section>
+
+          <section id="db-roles">
+            <h2>3. Database Administrator (DBA) — Roles and Responsibilities</h2>
+	<p>A Database Administrator (DBA) is a professional responsible for the design, implementation, maintenance, and management of databases in an organization. Their main goal is to ensure that the database is secure, efficient, reliable, and available for users and applications.</p>
+        
+	<h1 style="color: #2c3e50; text-align: center;">Database Administrator Roles</h1>
+
+    <p style="font-size: 16px; color: #34495e;">
+        Database Administrators (DBAs) are responsible for the performance, integrity, and security of a database. Below are the key roles and responsibilities of a DBA:
+    </p>
+
+    <ul style="list-style-type: square; color: #2c3e50; font-size: 16px; padding-left: 40px;">
+        <li style="margin-bottom: 10px;">
+            <strong>Database Design:</strong> Designing database schemas, tables, indexes, and relationships to ensure efficient data storage and retrieval.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Installation & Configuration:</strong> Installing and configuring database software and related tools according to best practices.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Security Management:</strong> Setting up user roles, privileges, authentication, and encryption to protect sensitive data.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Backup & Recovery:</strong> Planning and executing regular database backups and restoring data when needed to prevent data loss.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Performance Tuning:</strong> Monitoring queries, optimizing indexes, and managing resources to ensure smooth database performance.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Data Migration & Upgrades:</strong> Managing database migrations, version upgrades, and patches while ensuring minimal downtime.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Monitoring & Troubleshooting:</strong> Tracking database health, resolving errors, and maintaining availability.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Compliance & Auditing:</strong> Ensuring databases comply with regulatory standards and maintaining audit logs.
+        </li>
+        <li style="margin-bottom: 10px;">
+            <strong>Collaboration:</strong> Working with developers, system administrators, and stakeholders to support applications and business needs.
+        </li>
+    </ul>
+            <div class="diagram" aria-hidden="true">
+              <!-- DBA interactions diagram -->
+              <svg viewBox="0 0 840 160" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="20" width="220" height="120" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="150" y="44" font-size="13" fill="#111827" text-anchor="middle">DBA</text>
+                <text x="150" y="70" font-size="12" fill="#334155" text-anchor="middle">Backups • Security • HA</text>
+
+                <rect x="300" y="20" width="220" height="120" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="410" y="44" font-size="13" fill="#111827" text-anchor="middle">Developers</text>
+                <text x="410" y="70" font-size="12" fill="#334155" text-anchor="middle">Schema • Queries</text>
+
+                <rect x="560" y="20" width="220" height="120" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="670" y="44" font-size="13" fill="#111827" text-anchor="middle">Operations</text>
+                <text x="670" y="70" font-size="12" fill="#334155" text-anchor="middle">Provisioning • Network</text>
+
+                <line x1="260" y1="80" x2="300" y2="80" stroke="#93c5fd" stroke-width="2" marker-end="url(#b)"/>
+                <line x1="520" y1="80" x2="560" y2="80" stroke="#93c5fd" stroke-width="2" marker-end="url(#b)"/>
+                <defs><marker id="b" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+              </svg>
+            </div>
+
+            <p class="note">Teaching idea: assign a lab where students simulate a backup-and-restore procedure, create a replica, and practice applying index tuning on slow queries. These exercises build the operational mindset necessary for real-world DB work.</p>
+          </section>
+
+          <section id="client-server">
+            <h2>4. Client–Server Architecture (Detailed)</h2>
+            <p class="note">Client–server separates responsibilities between user-facing clients and data-serving servers. Clients are lightweight and can be web browsers, mobile apps, or desktop applications. Servers centralize data and business logic, enabling consistent enforcement of rules and centralized backups. Typical communication uses HTTP/HTTPS for web and REST/gRPC for APIs. Many systems introduce caching layers (Redis, CDN) and load balancers to improve responsiveness and scale.</p>
+
+            <div class="diagram" aria-hidden="true">
+              <svg viewBox="0 0 900 170" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="20" width="140" height="110" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="110" y="85" font-size="13" fill="#111827" text-anchor="middle">Client</text>
+                <rect x="360" y="20" width="200" height="110" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="460" y="55" font-size="13" fill="#111827" text-anchor="middle">App Server</text>
+                <rect x="640" y="20" width="200" height="110" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                <text x="740" y="85" font-size="13" fill="#111827" text-anchor="middle">DB Server</text>
+                <path d="M180 75 H360" stroke="#93c5fd" stroke-width="2" marker-end="url(#m1)"/>
+                <path d="M560 75 H640" stroke="#93c5fd" stroke-width="2" marker-end="url(#m1)"/>
+                <defs><marker id="m1" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+              </svg>
+            </div>
+
+            <p class="note">Practical considerations include connection pooling (to limit expensive connection setup), minimizing chatty protocols, using pagination for large queries, and applying API rate-limits for protection. Security layers include TLS, authentication (OAuth/JWT), and database-level access controls. For high throughput, consider read replicas to offload analytics queries from the primary database.</p>
+          </section>
+
+          <section id="tiered-architectures">
+            <h2>5. Architectures: 1-Tier, 2-Tier, 3-Tier & N-Tier</h2>
+            <p class="note">Below are enhanced, labeled diagrams for each architecture to help visualize responsibilities and flows. Study each carefully and think about where state lives, where business logic runs, and where scaling bottlenecks appear.</p>
+
+            <h3>1-Tier (Monolithic)</h3>
+            <p class="note">In this diagram the single box contains UI, logic, and data. This design is simple but does not scale to multiple concurrent users or distributed deployments. It is appropriate for single-user desktop applications and quick prototypes.</p>
+            <div class="diagram" aria-hidden="true">
+              <!-- 1-tier diagram -->
+              <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg">
+                <rect x="60" y="20" width="580" height="100" rx="10" fill="#fff" stroke="#c7d2fe"/>
+                <text x="360" y="50" font-size="16" fill="#111827" text-anchor="middle">Single Application</text>
+                <text x="360" y="75" font-size="13" fill="#334155" text-anchor="middle">(UI + Business Logic + Database)</text>
+                <text x="360" y="98" font-size="12" fill="#6b7280" text-anchor="middle">Best for local/single-user use; low deployment complexity</text>
+              </svg>
+            </div>
+
+            <h3>2-Tier (Client–Server)</h3>
+            <p class="note">Clients connect directly to the database server. Typical in small business apps. It simplifies clients but can overload the DB with many connections and mixes presentation and data-access concerns.</p>
+            <div class="diagram" aria-hidden="true">
+              <!-- 2-tier diagram -->
+              <svg viewBox="0 0 760 160" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="30" width="200" height="100" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="140" y="80" font-size="14" fill="#111827" text-anchor="middle">Client</text>
+                <rect x="520" y="30" width="200" height="100" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="620" y="80" font-size="14" fill="#111827" text-anchor="middle">Database Server</text>
+                <path d="M240 80 H520" stroke="#93c5fd" stroke-width="2" marker-end="url(#p2)"/>
+                <defs><marker id="p2" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+                <text x="380" y="60" font-size="12" fill="#6b7280" text-anchor="middle">Direct DB connections → potential scalability limits</text>
+              </svg>
+            </div>
+
+            <h3>3-Tier</h3>
+            <p class="note">Introduces application server to encapsulate logic; clients talk to the app server, which interacts with the database. This allows stateless app servers to scale horizontally and centralizes business rules.</p>
+            <div class="diagram" aria-hidden="true">
+              <!-- 3-tier diagram -->
+              <svg viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="30" width="160" height="100" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="100" y="90" font-size="13" fill="#111827" text-anchor="middle">Client (UI)</text>
+                <rect x="360" y="30" width="180" height="100" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="450" y="75" font-size="13" fill="#111827" text-anchor="middle">Application Server (Business Logic)</text>
+                <rect x="700" y="30" width="160" height="100" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="780" y="90" font-size="13" fill="#111827" text-anchor="middle">Database Server (Storage)</text>
+                <path d="M180 80 H360" stroke="#93c5fd" stroke-width="2" marker-end="url(#p3)"/>
+                <path d="M540 80 H700" stroke="#93c5fd" stroke-width="2" marker-end="url(#p3)"/>
+                <defs><marker id="p3" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+                <text x="450" y="50" font-size="12" fill="#6b7280" text-anchor="middle">Separation of concerns, scalable app tier</text>
+              </svg>
+            </div>
+
+            <h3>N-Tier / Multi-tier</h3>
+            <p class="note">Decomposes application into many specialized layers — web servers, API gateways, microservices, caches, search, and analytics — with the database cluster behind them. This is modern cloud architecture for large-scale systems.</p>
+            <div class="diagram" aria-hidden="true">
+              <!-- N-tier diagram -->
+              <svg viewBox="0 0 1000 180" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="20" width="120" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="80" y="46" font-size="12" fill="#111827" text-anchor="middle">Browser</text>
+                <rect x="160" y="20" width="140" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="230" y="46" font-size="12" fill="#111827" text-anchor="middle">Load Balancer</text>
+                <rect x="320" y="20" width="140" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="390" y="46" font-size="12" fill="#111827" text-anchor="middle">Web Servers</text>
+                <rect x="480" y="20" width="140" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="550" y="46" font-size="12" fill="#111827" text-anchor="middle">API / Microservices</text>
+                <rect x="640" y="20" width="160" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="720" y="46" font-size="12" fill="#111827" text-anchor="middle">Cache / Search</text>
+                <rect x="820" y="20" width="160" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="900" y="46" font-size="12" fill="#111827" text-anchor="middle">DB Cluster & Replicas</text>
+                <path d="M140 40 H160 M300 40 H320 M460 40 H480 M620 40 H640 M780 40 H820" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+                <text x="510" y="90" font-size="12" fill="#6b7280" text-anchor="middle">Independent scaling, resilience, complexity in communication</text>
+              </svg>
+            </div>
+
+          </section>
+
+          <section id="mobile-db">
+            <h2>6. Mobile Databases (Detailed)</h2>
+            <p class="note">Mobile databases are designed for devices with limited resources and intermittent connectivity. They support offline operations and perform synchronization with centralized servers when the network is available. Techniques used include delta-sync, version vectors, and CRDTs for conflict resolution in multi-master scenarios. Security is especially important on devices — use strong encryption and protect databases from unauthorized access.</p>
+
+            <div class="diagram" aria-hidden="true">
+              <svg viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg">
+                <rect x="40" y="20" width="160" height="110" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="120" y="85" font-size="13" fill="#111827" text-anchor="middle">Mobile App</text>
+                <rect x="360" y="20" width="240" height="110" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="480" y="50" font-size="13" fill="#111827" text-anchor="middle">Local DB (SQLite/Realm)</text>
+                <rect x="640" y="20" width="200" height="110" rx="8" fill="#fff" stroke="#c7d2fe"/><text x="740" y="85" font-size="13" fill="#111827" text-anchor="middle">Cloud Sync Server</text>
+                <path d="M300 75 H360" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 6"/>
+                <path d="M600 75 H640" stroke="#93c5fd" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <p class="note">Try exercises: create a small mobile app that records notes locally and syncs to a server. Introduce conflicts and experiment with different resolution strategies (last-writer-wins, manual merge, CRDT).</p>
+          </section>
+
+          <section id="related">
+            <h2>7. Related Concepts (with diagrams)</h2>
+            <p class="note">This section contains compact diagrams and short explanations of important related concepts often taught alongside DBMS material: ACID vs BASE, Index Types, and Replication Strategies.</p>
+
+            <div class="related-grid">
+              <div class="card">
+                <h3>ACID vs BASE</h3>
+                <p class="note">ACID (Atomicity, Consistency, Isolation, Durability) describes strict transactional guarantees. BASE (Basically Available, Soft state, Eventual consistency) describes relaxed guarantees used by many distributed NoSQL systems. Use ACID when correctness matters (banking); use BASE when availability and partition tolerance are prioritized.</p>
+                <div class="diagram" aria-hidden="true">
+                  <svg viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="190" height="90" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                    <text x="105" y="40" font-size="13" fill="#111827" text-anchor="middle">ACID</text>
+                    <text x="105" y="60" font-size="12" fill="#334155" text-anchor="middle">Strong consistency</text>
+                    <rect x="220" y="10" width="190" height="90" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                    <text x="315" y="40" font-size="13" fill="#111827" text-anchor="middle">BASE</text>
+                    <text x="315" y="60" font-size="12" fill="#334155" text-anchor="middle">Eventual consistency</text>
+                    <path d="M200 65 H220" stroke="#93c5fd" stroke-width="2"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Index Types</h3>
+                <p class="note">Indexes speed up query processing. Common types: B-tree (range queries), Hash (exact-match), GiST/GIN (text/search), and Columnstore (analytics). Choose index types based on query patterns and update frequency.</p>
+                <div class="diagram" aria-hidden="true">
+                  <svg viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="190" height="90" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                    <text x="105" y="40" font-size="13" fill="#111827" text-anchor="middle">B-Tree</text>
+                    <text x="105" y="60" font-size="12" fill="#334155" text-anchor="middle">Range + order</text>
+                    <rect x="220" y="10" width="190" height="90" rx="8" fill="#fff" stroke="#c7d2fe"/>
+                    <text x="315" y="40" font-size="13" fill="#111827" text-anchor="middle">Hash</text>
+                    <text x="315" y="60" font-size="12" fill="#334155" text-anchor="middle">Exact match</text>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Replication Strategies</h3>
+                <p class="note">Replication copies data across nodes for availability and read scaling. Common patterns: primary-replica (single writer), multi-primary (writes on multiple nodes), and quorum-based systems. Replication introduces concerns like replication lag and conflict resolution.</p>
+                <div class="diagram" aria-hidden="true">
+                  <svg viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="110" y="10" width="200" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/>
+                    <text x="210" y="36" font-size="12" fill="#111827" text-anchor="middle">Primary</text>
+                    <rect x="10" y="70" width="120" height="36" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="70" y="95" font-size="12" fill="#111827" text-anchor="middle">Replica 1</text>
+                    <rect x="150" y="70" width="120" height="36" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="210" y="95" font-size="12" fill="#111827" text-anchor="middle">Replica 2</text>
+                    <rect x="290" y="70" width="120" height="36" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="350" y="95" font-size="12" fill="#111827" text-anchor="middle">Replica 3</text>
+                    <path d="M210 50 V70" stroke="#93c5fd" stroke-width="2" marker-end="url(#r)"/>
+                    <defs><marker id="r" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#93c5fd"/></marker></defs>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Sharding vs Partitioning</h3>
+                <p class="note">Partitioning splits a table into smaller pieces within a single database (by range or hash). Sharding distributes data across multiple database instances. Both improve manageability and performance for large datasets, but sharding adds cross-shard transaction complexity.</p>
+                <div class="diagram" aria-hidden="true">
+                  <svg viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="380" height="40" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="200" y="36" font-size="12" fill="#111827" text-anchor="middle">Large Table</text>
+                    <rect x="10" y="60" width="120" height="44" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="70" y="88" font-size="12" fill="#111827" text-anchor="middle">Partition A</text>
+                    <rect x="150" y="60" width="120" height="44" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="210" y="88" font-size="12" fill="#111827" text-anchor="middle">Partition B</text>
+                    <rect x="290" y="60" width="100" height="44" rx="6" fill="#fff" stroke="#c7d2fe"/><text x="340" y="88" font-size="12" fill="#111827" text-anchor="middle">Partition C</text>
+                  </svg>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+        </article>
+        <footer>Prepared by <strong>Bhujbal A.S.</strong> — for teaching and revision.</footer>
+      </div>
+
+      <aside>
+        <div class="card toc">
+          <h3>Contents</h3>
+          <a class="tag" href="#databases">Databases</a>
+          <a class="tag" href="#dbms">DBMS</a>
+          <a class="tag" href="#db-roles">DBA Roles</a>
+          <a class="tag" href="#client-server">Client-Server</a>
+          <a class="tag" href="#tiered-architectures">Architectures</a>
+          <a class="tag" href="#mobile-db">Mobile DB</a>
+          <a class="tag" href="#related">Related Concepts</a>
+
+          <h3 style="margin-top:14px">Quick tips</h3>
+          <ul style="color:var(--muted);font-size:0.95rem">
+            <li><strong>ACID</strong>: Atomicity, Consistency, Isolation, Durability — critical for transactional integrity.</li>
+            <li><strong>Indexing</strong>: Use indexes for frequently queried columns but avoid over-indexing.</li>
+            <li><strong>Backups</strong>: Test your restore process — a backup that can't be restored is useless.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    const notes = document.getElementById('notes');
+    searchInput.addEventListener('input', function() {
+      const term = this.value.toLowerCase().trim();
+      const sections = notes.querySelectorAll('section');
+      sections.forEach(sec => {
+        if(!term) { sec.style.display = ''; return; }
+        sec.style.display = sec.textContent.toLowerCase().includes(term) ? '' : 'none';
+      });
+    });
+
+    // Smooth in-page navigation for TOC tags
+    document.querySelectorAll('.tag').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'}); }));
+
+    // Download HTML functionality
+    document.getElementById('downloadBtn').addEventListener('click', function(e){
+      e.preventDefault();
+      const blob = new Blob([document.documentElement.outerHTML], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DBMS_and_Advanced_Concepts_by_Bhujbal.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
